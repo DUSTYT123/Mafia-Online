@@ -17,6 +17,11 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Extract project
+        run: |
+          unzip -o Mafia_Online_Complete_Source_v0_2.zip -d extracted
+          find extracted -name gradlew -type f
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -25,14 +30,16 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p Mafia_Online_Complete_Source :app:assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find extracted -name gradlew -type f | head -n 1)")
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mafia-Online-APK
-          path: Mafia_Online_Complete_Source/app/build/outputs/apk/debug/*.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
